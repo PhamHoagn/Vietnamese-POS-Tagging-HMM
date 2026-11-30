@@ -75,6 +75,16 @@ tập train gốc. Bộ tách từ tự động ghép theo từ dài nhất đã
 của demo và có thể tách sai cụm lạ. Khi biết ranh giới từ, chọn chế độ thủ công.
 Xem [bảng dev](results/tables/dev/metrics_dev.csv) cho kết quả toàn split.
 
+## Minh chứng demo và đánh giá
+
+![Demo VietPos: bàn được gán NOUN trong câu thứ nhất và VERB trong câu thứ hai](docs/images/vietpos-demo-results.svg)
+
+Hai ví dụ trên là đầu ra từ cột **Ngữ cảnh** của demo local, dùng dữ liệu toy và câu bổ sung. Đây không phải điểm đánh giá của HMM Bigram hay Trigram. [Mở bản demo trên Colab CPU](https://colab.research.google.com/github/PhamHoagn/Vietnamese-POS-Tagging-HMM/blob/main/notebooks/NLP_POS.ipynb).
+
+![So sánh độ chính xác toàn bộ token và token chưa gặp giữa baseline, HMM Bigram và HMM Trigram trên tập Test đã khóa](docs/images/vietpos-test-metrics.svg)
+
+Trigram đạt điểm cao nhất trên token chưa gặp trong ba cấu hình trên. Độ chính xác toàn bộ gần nhau và cả ba khoảng tin cậy bootstrap 95% cho chênh lệch đều chứa 0. Xem [bảng Test](results/tables/test/metrics_test.csv) và [khoảng tin cậy](results/tables/test/paired_bootstrap_test.csv).
+
 ## Đọc CoNLL-U (TV1)
 
 ```python
