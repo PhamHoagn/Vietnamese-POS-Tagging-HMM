@@ -77,6 +77,10 @@ Xem [bảng dev](results/tables/dev/metrics_dev.csv) cho kết quả toàn split
 
 ## Minh chứng demo và đánh giá
 
+![Giao diện VietPos với câu mẫu, nhãn theo ngữ cảnh và bảng đối chiếu B0, Bigram, Trigram theo token](docs/images/vietpos-demo.png)
+
+*Ảnh demo local: nhập câu “Chúng tôi đang bàn về dự án.” và cột Ngữ cảnh gán “bàn” là VERB. Ảnh minh họa giao diện với dữ liệu toy và câu bổ sung, không phải số liệu đánh giá trên tập Test.*
+
 ![Demo VietPos: bàn được gán NOUN trong câu thứ nhất và VERB trong câu thứ hai](docs/images/vietpos-demo-results.svg)
 
 Hai ví dụ trên là đầu ra từ cột **Ngữ cảnh** của demo local, dùng dữ liệu toy và câu bổ sung. Đây không phải điểm đánh giá của HMM Bigram hay Trigram. [Mở bản demo trên Colab CPU](https://colab.research.google.com/github/PhamHoagn/Vietnamese-POS-Tagging-HMM/blob/main/notebooks/NLP_POS.ipynb).
