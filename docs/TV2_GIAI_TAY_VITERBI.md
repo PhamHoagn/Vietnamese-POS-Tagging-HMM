@@ -1,4 +1,4 @@
-# Giải tay Viterbi và chuẩn bị bảo vệ TV2
+# Giải tay Viterbi và chạy demo TV2
 
 ## Ví dụ tính tay
 
@@ -74,30 +74,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m scripts.smoke_test
 ```
 
-Demo lấy hai câu train toy và in Gold/B0/Bigram/Trigram trên câu giữ lại. Khi trình bày, chỉ vào token `học` chưa xuất hiện trong train. Gold dùng để đối chiếu sau khi dự đoán. Trong Colab, dùng `python -m scripts.demo_tv2` từ thư mục gốc của checkout sau khi cài `requirements.txt`. Lệnh lấy train/dev đúng commit, kiểm tra SHA-256 và chạy benchmark nằm trong [hướng dẫn Trigram](TV2_TRIGRAM.md).
+Demo lấy hai câu train toy và in Gold/B0/Bigram/Trigram trên câu giữ lại. Token `học` trong ví dụ chưa xuất hiện trong train. Gold dùng để đối chiếu sau khi dự đoán. Trong Colab, dùng `python -m scripts.demo_tv2` từ thư mục gốc của checkout sau khi cài `requirements.txt`. Lệnh lấy train/dev đúng commit, kiểm tra SHA-256 và chạy benchmark nằm trong [hướng dẫn Trigram](TV2_TRIGRAM.md).
 
 Phần [Phương pháp dạng Word](../report/TV2_Phuong_phap_HMM.docx) có công thức sửa được bằng Word. Lần nghiệm thu ngày 23/11 trên Windows gồm 875 tests, 3 subtests và smoke test đều đạt. Đo 100 câu dev với hệ số an toàn 1,5 cho thời gian dự phóng 3,62 giây với 9 cấu hình Bigram và 13,75 giây với 9 cấu hình Trigram. Đây là phép đo tốc độ decoder trên CPU local.
 
 Để nối với thực nghiệm, TV3 có thể tạo một `HMMTrainingCache` rồi truyền cùng đối tượng đó vào các lần khởi tạo `BigramHMMTagger(alpha=..., cutoff=..., cache=cache)` và `TrigramHMMTagger(alpha=..., cutoff=..., cache=cache)`. Mỗi model gọi `fit(train_data)` và dùng `predict_corpus` trên danh sách token dev. `train_vocab_` là nguồn dùng cho metric OOV.
-
-## Kịch bản trình bày trong ba phút
-
-Phần trình bày có [5 slide PowerPoint](../slides/TV2_HMM_Viterbi.pptx) với lời dẫn theo thời lượng ở phần ghi chú. Slide cuối có lệnh mở demo. Bảng giải tay trên slide dùng cùng ví dụ và phân số ở trên.
-
-1. **40 giây.** Giới thiệu đầu vào là câu đã tách token. B0 tra theo FORM, còn HMM tìm cả chuỗi nhãn. Vẽ `s → y₁ → … → yₜ → E` và thêm một `s` cho Trigram.
-2. **70 giây.** Trình bày `e(b|V) = 2/3`, một hàng chuyển tiếp và ý nghĩa của EOS trong mẫu số. Giải ô `(V,V)` trong bảng rồi lần backpointer để lấy `N V V`.
-3. **45 giây.** Chạy demo, đối chiếu các nhãn với Gold. Giải thích OOV được tính theo FORM trước cutoff, còn từ hiếm đã thấy vẫn có thể đi vào ô phát xạ UNK.
-4. **25 giây.** Nêu bằng chứng kiểm thử tối ưu bằng oracle ngắn, rồi tách riêng bằng chứng tốc độ. Dùng báo cáo kết quả của nhóm cho các kết luận chất lượng cuối.
-
-## Câu hỏi phản biện
-
-| Câu hỏi | Câu trả lời ngắn |
-| --- | --- |
-| Vì sao thêm EOS có thể làm đổi nhãn cuối? | Tổng điểm cuối cộng thêm log xác suất kết thúc của từng trạng thái. Một trạng thái có điểm prefix cao hơn vẫn có thể thua sau khi tính EOS. Repo có test riêng cho ca một token. |
-| Vì sao Trigram dùng hai START và backpointer lưu một nhãn? | Hai START cung cấp đủ lịch sử cho token đầu. Khi biết cặp cuối `(v,w)` và tiền nhiệm `u`, ta lùi được về `(u,v)`. |
-| Vì sao Trigram tốn `O(TS³)`? | Mỗi vị trí có `S²` cặp đích, mỗi cặp xét `S` nhãn tiền nhiệm. NumPy xử lý đồng thời tensor `score[u,v,w]` trên trục `u`. |
-| Khi ngữ cảnh chưa xuất hiện, Add-α cho kết quả gì? | Mỗi đích trong `S ∪ {EOS}` có `α / (α · (|S|+1))`. Hàng đó là phân phối đều và vẫn gồm EOS. |
-| `cutoff=0` còn dự đoán được từ mới không? | Có. Ô UNK vẫn nằm trong miền phát xạ. Count UNK trên train bằng 0 và Add-α cấp xác suất dương. |
-| Vì sao tối đa `log_joint` tìm đúng chuỗi nhãn? | Với câu quan sát cố định, mẫu số của xác suất hậu nghiệm không đổi theo chuỗi nhãn. Log bảo toàn thứ tự và đổi phép nhân thành phép cộng. |
-| Kiểm chứng tính đúng và chống rò rỉ thế nào? | TV1 vét cạn chuỗi nhãn ngắn từ bảng xác suất riêng. Test chuẩn hóa đối chiếu counts tính tay. Test leakage kiểm tra counts và từ vựng trước và sau dự đoán trên tập toy. |
-| Vì sao Trigram có thể kém Bigram? | Nhiều lịch sử cặp nhãn hơn làm count trên mỗi hàng thưa hơn. Lần chạy dev với `α=0,1`, `cutoff=1` cho Trigram thấp hơn Bigram 0,29 điểm phần trăm Token Accuracy. Độ thưa là một giả thuyết cần kiểm tra bằng số liệu sparsity và đối chứng của nhóm. |
